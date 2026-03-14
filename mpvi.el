@@ -415,11 +415,11 @@ BEG and END for ab-loop play."
                         (ct (lambda (input pred action)
                               (if (eq action 'metadata)
                                   `(metadata (display-sort-function . ,#'identity)
-                                             (annotation-function
-                                              . ,(lambda (c)
-                                                   (when-let* ((cand (assoc c cs)) (u1 (caddr cand)) (t1 (cadddr cand)))
-                                                     (concat (make-string (max 2 (- 60 (string-width t1))) ? )
-                                                             (substring-no-properties u1))))))
+                                    (annotation-function
+                                     . ,(lambda (c)
+                                          (when-let* ((cand (assoc c cs)) (u1 (caddr cand)) (t1 (cadddr cand)))
+                                            (concat (make-string (max 2 (- 60 (string-width t1))) ? )
+                                                    (substring-no-properties u1))))))
                                 (complete-with-action action cs input pred))))
                         (r1 (progn (select-frame-set-input-focus (selected-frame))
                                    (completing-read (format "Item of [%s]: "
@@ -471,8 +471,8 @@ BEG and END for ab-loop play."
                                                               (lambda (x)
                                                                 (if-let* ((x2 (cdr x))
                                                                           (val (thread-last (format "%s" x2) (string-replace "\"" "`"))))
-                                                                    (format "%s=%S" (car x) val)
-                                                                  (format "%s" (car x))))
+                                                                  (format "%s=%s" (car x) val)
+                                                                (format "%s" (car x))))
                                                               (delq nil list) ",")))
                                         for item in entries
                                         for i from 0
@@ -493,9 +493,9 @@ BEG and END for ab-loop play."
                                         ;; https://mpv.io/manual/master/#command-interface, loadfile
                                         for cmd =
                                         `((loadfile ,(plist-get item :path)
-                                                    ,(intern-soft flag)
-                                                    ,@(if (and opts-str (not lowp)) (list -1))
-                                                    ,@(if opts-str (list opts-str)))
+                                           ,(intern-soft flag)
+                                           ,@(if (and opts-str (not lowp)) (list -1))
+                                           ,@(if opts-str (list opts-str)))
                                           . ,(if playp
                                                  (lambda (_data err)
                                                    (if err (user-error "Load video failed (%S)" err))
@@ -560,16 +560,16 @@ if it's nil then this method will be a dispatcher."
         (if (equal "playlist" (alist-get '_type json))
             (setq info
                   `(,@info :items
-                           ,(cl-loop for item across (alist-get 'entries json)
-                                     for url = (alist-get 'url item)
-                                     for title = (alist-get 'title item)
-                                     for up = (or (alist-get 'uploader item)
-                                                  (alist-get 'series item))
-                                     for duration = (alist-get 'duration item)
-                                     collect (append (list :path url)
-                                                     (if title (list :title title))
-                                                     (if up (list :up up))
-                                                     (if duration (list :duration duration))))))
+                    ,(cl-loop for item across (alist-get 'entries json)
+                              for url = (alist-get 'url item)
+                              for title = (alist-get 'title item)
+                              for up = (or (alist-get 'uploader item)
+                                           (alist-get 'series item))
+                              for duration = (alist-get 'duration item)
+                              collect (append (list :path url)
+                                              (if title (list :title title))
+                                              (if up (list :up up))
+                                              (if duration (list :duration duration))))))
           (setq info `(,@info :path ,url)))
         (push (cons url info) mpvi-url-info-cache)
         info)))
@@ -1242,10 +1242,10 @@ This can be used to cut/resize/reformat and so on."
      (lambda (input pred action)
        (if (eq action 'metadata)
            `(metadata (display-sort-function . ,#'identity)
-                      (annotation-function . ,(lambda (c)
-                                                (when-let* ((item (assoc c options)))
-                                                  (concat (make-string (max 2 (- len (length c))) ? )
-                                                          (cdr item))))))
+             (annotation-function . ,(lambda (c)
+                                       (when-let* ((item (assoc c options)))
+                                         (concat (make-string (max 2 (- len (length c))) ? )
+                                                 (cdr item))))))
          (complete-with-action action options input pred))))))
 
 ;; yt-dlp
@@ -1657,7 +1657,7 @@ If PLAYLIST, only add the video into playlist of MPV player."
           (save-excursion
             (goto-char (point-min))
             (emms-walk-tracks
-	          (setq track-indices (append track-indices
+	      (setq track-indices (append track-indices
                                           (let* ((track (emms-playlist-track-at (point)))
                                                  (desc (emms-track-description track))
                                                  (name (emms-track-name track)))
@@ -2187,7 +2187,7 @@ If NUM is not nil, go back that position first."
 (defun mpvi-org-link-push (link)
   "Play the mpv LINK."
   (pcase-let ((`(,path ,beg ,end) (mpvi-parse-link link)))
-    (mpvi-start path beg end)))
+    (mpvi-start path nil beg end)))
 
 (defcustom mpvi-org-https-link-rules nil
   "Rules to check if current https link should be opened with MPV.
