@@ -39,6 +39,12 @@ If this is changed, remember to modify connection port of external program."
   :type 'integer
   :group 'mpvi)
 
+(defcustom mpvi-websocket-addon-id "mpvi@emacs.local"
+  "The add-on ID of the generated browser extension.
+It is used as `browser_specific_settings.gecko.id' in the manifest."
+  :type 'string
+  :group 'mpvi)
+
 (defvar mpvi-websocket-server nil)
 
 (declare-function mpvi-start "mpvi" t)
@@ -111,6 +117,7 @@ If this is changed, remember to modify connection port of external program."
                           ("permissions" . ("contextMenus","notifications","storage"))
                           ("host_permissions" . (,(format "ws://%s/*" mpvi-websocket-host)))
                           ("content_security_policy" . (("extension_pages" . "script-src 'self'; object-src 'self';")))
+                          ("browser_specific_settings" . (("gecko" . (("id" . ,mpvi-websocket-addon-id)))))
                           ("options_ui" . (("page" . "options.html")))
                           ("background" . (("service_worker" . "background.js")))))
            (manifest-content (json-encode manifest-v3)))
