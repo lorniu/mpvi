@@ -119,7 +119,8 @@ It is used as `browser_specific_settings.gecko.id' in the manifest."
                           ("content_security_policy" . (("extension_pages" . "script-src 'self'; object-src 'self';")))
                           ("browser_specific_settings" . (("gecko" . (("id" . ,mpvi-websocket-addon-id)))))
                           ("options_ui" . (("page" . "options.html")))
-                          ("background" . (("service_worker" . "background.js")))))
+                          ("background" . (("service_worker" . "background.js")
+                                           ("scripts" . ("background.js"))))))
            (manifest-content (json-encode manifest-v3)))
       (funcall gen "manifest.json" manifest-content))
 
