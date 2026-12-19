@@ -24,9 +24,20 @@
 
 (require 'json)
 
-(defvar mpvi-websocket-port 19123
+(defcustom mpvi-websocket-host "127.0.0.1"
+  "The host for the WebSocket server that the extension will connect to.
+IPv4 addresses and hostnames resolving to IPv4 are supported.  IPv6 hosts
+such as \"::1\" cannot be used because package `websocket' hard-codes the
+IPv4 address family when creating the server.
+If this is changed, remember to modify connection host of external program."
+  :type 'string
+  :group 'mpvi)
+
+(defcustom mpvi-websocket-port 19123
   "The port for the WebSocket server that the extension will connect to.
-If this is changed, remember to modify connection port of external program.")
+If this is changed, remember to modify connection port of external program."
+  :type 'integer
+  :group 'mpvi)
 
 (defvar mpvi-websocket-server nil)
 
@@ -48,12 +59,12 @@ If this is changed, remember to modify connection port of external program.")
   (setq mpvi-websocket-server
         (websocket-server
          mpvi-websocket-port
-         :host "127.0.0.1"
+         :host mpvi-websocket-host
          :on-message #'mpvi-websocket-message
          :on-open (lambda (_) (mpvi-log "[mpvi-websocket] client connected"))
          :on-close (lambda (_) (mpvi-log "[mpvi-websocket] client disconnected"))))
   (when (called-interactively-p 'any)
-    (message "mpvi WebSocket server started on ws://127.0.0.1:%s" mpvi-websocket-port)))
+    (message "mpvi WebSocket server started on ws://%s:%s" mpvi-websocket-host mpvi-websocket-port)))
 
 ;;;###autoload
 (defun mpvi-websocket-stop ()
@@ -98,7 +109,7 @@ If this is changed, remember to modify connection port of external program.")
                           ("version" . "1.0.0")
                           ("description" . "Send video links to mpvi in Emacs.")
                           ("permissions" . ("contextMenus","notifications","storage"))
-                          ("host_permissions" . ("ws://localhost/*"))
+                          ("host_permissions" . (,(format "ws://%s/*" mpvi-websocket-host)))
                           ("options_ui" . (("page" . "options.html")))
                           ("background" . (("service_worker" . "background.js")))))
            (manifest-content (json-encode manifest-v3)))
@@ -154,8 +165,8 @@ function showNotification(title, message) {
   });
 }
 function sendToMpvi(url, type) {
-  chrome.storage.sync.get({ port: %d }, (items) => {
-    const socket = new WebSocket(`ws://localhost:${items.port}`);
+  chrome.storage.sync.get({ host: %S, port: %d }, (items) => {
+    const socket = new WebSocket(`ws://${items.host}:${items.port}`);
     socket.onopen = () => {
       socket.send(type + ' ' + url);
       socket.close();
@@ -172,33 +183,36 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     sendToMpvi(urlToSend, info.menuItemId.substr(5));
   }
 });
-" mpvi-websocket-port)))
+" mpvi-websocket-host mpvi-websocket-port)))
       (funcall gen "background.js" background-script))
 
     ;; 3. Generate options.html
     (let ((options-html
            "<html><body>
-<p><label for=port style='margin-right:1em;'>WebSocket Port:</label><input id=portInput type=number/></p>
+<p><label for=hostInput style='margin-right:1em;'>WebSocket Host:</label><input id=hostInput type=text/></p>
+<p><label for=portInput style='margin-right:1em;'>WebSocket Port:</label><input id=portInput type=number/></p>
 <p><button id=saveBtn>Save</button><i id=info style='color:red;margin-left:1em'></i></p>
 <script src='options.js'></script>
 </body></html>")
           (options-script
            (format "
-chrome.storage.sync.get({ port: %d }, (items) => {
+chrome.storage.sync.get({ host: %S, port: %d }, (items) => {
+  hostInput.value = items.host;
   portInput.value = items.port;
 });
 saveBtn.addEventListener('click', () => {
+  const host = hostInput.value.trim();
   const port = parseInt(portInput.value, 10);
-  if (port >= 1024 && port <= 65535) {
-    chrome.storage.sync.set({ port: port }, () => {
+  if (host && port >= 1024 && port <= 65535) {
+    chrome.storage.sync.set({ host: host, port: port }, () => {
       info.innerText = 'Settings saved!';
       setTimeout(() => { info.innerText = ''; }, 2000);
     });
   } else {
-    info.innerText = 'Invalid port number.';
+    info.innerText = !host ? 'Invalid host.' : 'Invalid port number.';
   }
 });
-" mpvi-websocket-port)))
+" mpvi-websocket-host mpvi-websocket-port)))
       (funcall gen "options.html" options-html)
       (funcall gen "options.js" options-script))
 
