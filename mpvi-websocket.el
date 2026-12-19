@@ -110,6 +110,7 @@ If this is changed, remember to modify connection port of external program."
                           ("description" . "Send video links to mpvi in Emacs.")
                           ("permissions" . ("contextMenus","notifications","storage"))
                           ("host_permissions" . (,(format "ws://%s/*" mpvi-websocket-host)))
+                          ("content_security_policy" . (("extension_pages" . "script-src 'self'; object-src 'self';")))
                           ("options_ui" . (("page" . "options.html")))
                           ("background" . (("service_worker" . "background.js")))))
            (manifest-content (json-encode manifest-v3)))
